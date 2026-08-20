@@ -4,8 +4,6 @@ Purpose: Manages persistence of Course objects using pickle serialization to bin
 Author: Rodolfo Cota Borbon
 Student ID: 3774866
 Date: 2026-08-19
-Revision History:
-  - 2026-08-19: Initial implementation
 """
 
 import pickle

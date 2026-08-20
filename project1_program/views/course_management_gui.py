@@ -4,12 +4,10 @@ Purpose: Graphical user interface for the course management system using tkinter
 Author: Rodolfo Cota Borbon
 Student ID: 3774866
 Date: 2026-08-19
-Revision History:
-  - 2026-08-19: Initial implementation
 """
 
 import tkinter as tk
-from tkinter import messagebox, simpledialog
+from tkinter import messagebox
 from datetime import datetime
 from controllers.course_management_controller import CourseManagementController
 
@@ -18,8 +16,7 @@ class CourseManagementGUI:
     """Graphical interface for the Course Management System.
     
     Manages Tkinter widgets, captures user input, displays results and errors,
-    and delegates application logic to the controller. Refreshes displays after
-    successful operations and handles safe application shutdown.
+    and delegates application logic to the controller.
     """
     
     def __init__(self, root: tk.Tk, controller: CourseManagementController) -> None:
@@ -28,90 +25,94 @@ class CourseManagementGUI:
         Parameters:
             root (tk.Tk): The root Tkinter window.
             controller (CourseManagementController): The application controller.
-        
-        Side Effects:
-            Creates all GUI widgets and registers event handlers.
         """
         self._root = root
         self._controller = controller
         
         self._root.title("Course Management System")
         self._root.geometry("800x600")
+        self._root.configure(bg="white")
         self._root.protocol("WM_DELETE_WINDOW", self.handle_shutdown)
         
-        # Build the GUI layout
         self._create_widgets()
         self._refresh_course_list()
     
     def _create_widgets(self) -> None:
         """Create and layout all GUI widgets."""
-        # Main container
-        main_frame = tk.Frame(self._root)
+        header_frame = tk.Frame(self._root, bg="white")
+        header_frame.pack(fill=tk.X, padx=0, pady=0)
+        
+        title_label = tk.Label(
+            header_frame,
+            text="📚 Course Management System",
+            font=("Arial", 18, "bold"),
+            bg="white",
+            fg="#1a5490"
+        )
+        title_label.pack(pady=(15, 5), padx=10)
+        
+        subtitle_label = tk.Label(
+            header_frame,
+            text="Manage courses, track students, and record assessments",
+            font=("Arial", 10),
+            bg="white",
+            fg="#666666"
+        )
+        subtitle_label.pack(pady=(0, 15), padx=10)
+        
+        separator = tk.Frame(self._root, bg="#e0e0e0", height=2)
+        separator.pack(fill=tk.X, padx=0, pady=0)
+        
+        main_frame = tk.Frame(self._root, bg="white")
         main_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
         
-        # ===== COURSE SECTION =====
-        course_frame = tk.LabelFrame(main_frame, text="Courses", padx=5, pady=5)
+        course_frame = tk.LabelFrame(main_frame, text="Courses", bg="white", fg="black", padx=5, pady=5)
         course_frame.pack(fill=tk.BOTH, expand=False, pady=5)
         
-        button_frame = tk.Frame(course_frame)
+        button_frame = tk.Frame(course_frame, bg="white")
         button_frame.pack(fill=tk.X, pady=5)
         
-        tk.Button(button_frame, text="Get Course List", 
-                 command=self._on_get_course_list).pack(side=tk.LEFT, padx=2)
-        tk.Button(button_frame, text="Add New Course", 
-                 command=self._on_add_course).pack(side=tk.LEFT, padx=2)
+        tk.Button(button_frame, text="Get Course List", command=self._on_get_course_list, relief=tk.RAISED, bd=1, highlightthickness=1).pack(side=tk.LEFT, padx=2, pady=2)
+        tk.Button(button_frame, text="Add New Course", command=self._on_add_course, relief=tk.RAISED, bd=1, highlightthickness=1).pack(side=tk.LEFT, padx=2, pady=2)
         
-        tk.Label(course_frame, text="Available Courses:").pack(anchor=tk.W)
+        tk.Label(course_frame, text="Available Courses:", bg="white", fg="black").pack(anchor=tk.W)
         self._course_listbox = tk.Listbox(course_frame, height=4)
         self._course_listbox.pack(fill=tk.BOTH, expand=True)
         self._course_listbox.bind('<<ListboxSelect>>', self._on_course_selected)
         
-        # Course details
-        tk.Label(course_frame, text="Course Details:").pack(anchor=tk.W, pady=(5, 0))
+        tk.Label(course_frame, text="Course Details:", bg="white", fg="black").pack(anchor=tk.W, pady=(5, 0))
         self._course_info_label = tk.Label(course_frame, text="No course selected",
-                                          justify=tk.LEFT, wraplength=400)
+                                          justify=tk.LEFT, wraplength=400, bg="white", fg="black")
         self._course_info_label.pack(anchor=tk.W)
         
-        # ===== STUDENT SECTION =====
-        student_frame = tk.LabelFrame(main_frame, text="Students", padx=5, pady=5)
+        student_frame = tk.LabelFrame(main_frame, text="Students", bg="white", fg="black", padx=5, pady=5)
         student_frame.pack(fill=tk.BOTH, expand=False, pady=5)
         
-        button_frame = tk.Frame(student_frame)
+        button_frame = tk.Frame(student_frame, bg="white")
         button_frame.pack(fill=tk.X, pady=5)
         
-        tk.Button(button_frame, text="Add Student", 
-                 command=self._on_add_student).pack(side=tk.LEFT, padx=2)
+        tk.Button(button_frame, text="Add Student", command=self._on_add_student, relief=tk.RAISED, bd=1, highlightthickness=1).pack(side=tk.LEFT, padx=2, pady=2)
         
-        tk.Label(student_frame, text="Students in Course:").pack(anchor=tk.W)
+        tk.Label(student_frame, text="Students in Course:", bg="white", fg="black").pack(anchor=tk.W)
         self._student_listbox = tk.Listbox(student_frame, height=4)
         self._student_listbox.pack(fill=tk.BOTH, expand=True)
         self._student_listbox.bind('<<ListboxSelect>>', self._on_student_selected)
         
-        # ===== ASSESSMENT SECTION =====
-        assessment_frame = tk.LabelFrame(main_frame, text="Assessment", padx=5, pady=5)
+        assessment_frame = tk.LabelFrame(main_frame, text="Assessment", bg="white", fg="black", padx=5, pady=5)
         assessment_frame.pack(fill=tk.BOTH, expand=True, pady=5)
         
-        button_frame = tk.Frame(assessment_frame)
+        button_frame = tk.Frame(assessment_frame, bg="white")
         button_frame.pack(fill=tk.X, pady=5)
         
-        tk.Button(button_frame, text="Record Assessment", 
-                 command=self._on_record_assessment).pack(side=tk.LEFT, padx=2)
+        tk.Button(button_frame, text="Record Assessment", command=self._on_record_assessment, relief=tk.RAISED, bd=1, highlightthickness=1).pack(side=tk.LEFT, padx=2, pady=2)
         
-        tk.Label(assessment_frame, text="Student Assessments:").pack(anchor=tk.W)
-        self._assessment_listbox = tk.Listbox(assessment_frame, height=5)
+        tk.Label(assessment_frame, text="Student Assessments:", bg="white", fg="black").pack(anchor=tk.W)
+        self._assessment_listbox = tk.Listbox(assessment_frame, height=5, font=("Courier", 9))
         self._assessment_listbox.pack(fill=tk.BOTH, expand=True)
         
-        # Final grade display
         self._final_grade_label = tk.Label(assessment_frame, text="Final Grade: N/A",
-                                          font=("Arial", 12, "bold"))
+                                          font=("Arial", 12, "bold"), bg="white", fg="black")
         self._final_grade_label.pack(anchor=tk.W, pady=(5, 0))
-        
-        # ===== SHUTDOWN SECTION =====
-        shutdown_frame = tk.Frame(main_frame)
-        shutdown_frame.pack(fill=tk.X, pady=10)
-        
-        tk.Button(shutdown_frame, text="Shut Down System", 
-                 command=self.handle_shutdown, bg="red", fg="white").pack(side=tk.RIGHT)
     
     def _on_get_course_list(self) -> None:
         """Handle 'Get Course List' button click."""
@@ -121,10 +122,26 @@ class CourseManagementGUI:
                 messagebox.showinfo("Courses", "No courses available.")
                 return
             
-            course_list = "\n".join(
-                f"{c.course_number}: {c.title}" for c in courses
-            )
-            messagebox.showinfo("Available Courses", course_list)
+            dialog = tk.Toplevel(self._root)
+            dialog.title("Available Courses")
+            dialog.geometry("600x400")
+            dialog.configure(bg="white")
+            
+            tk.Label(dialog, text="Available Courses:", bg="white", fg="black").pack(anchor=tk.W, padx=10, pady=5)
+            
+            listbox = tk.Listbox(dialog, font=("Courier", 9), bg="white", fg="black")
+            listbox.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
+            
+            for course in courses:
+                line = f"{course.course_number:<12} | {course.title:<30} | Prof: {course.professor_name}"
+                listbox.insert(tk.END, line)
+            
+            scrollbar = tk.Scrollbar(dialog, orient=tk.VERTICAL)
+            scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+            listbox.config(yscrollcommand=scrollbar.set)
+            scrollbar.config(command=listbox.yview)
+            
+            tk.Button(dialog, text="Close", command=dialog.destroy, relief=tk.RAISED, bd=1, highlightthickness=1).pack(pady=5)
             self._refresh_course_list()
         except Exception as e:
             messagebox.showerror("Error", f"Failed to get course list: {e}")
@@ -168,32 +185,31 @@ class CourseManagementGUI:
         dialog = tk.Toplevel(self._root)
         dialog.title("Add New Course")
         dialog.geometry("500x400")
+        dialog.configure(bg="white")
         
-        # Course details frame
-        tk.Label(dialog, text="Course Number:").grid(row=0, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Course Number:", bg="white", fg="black").grid(row=0, column=0, sticky=tk.W, padx=5, pady=5)
         course_number_entry = tk.Entry(dialog)
         course_number_entry.grid(row=0, column=1, sticky=tk.EW, padx=5, pady=5)
         
-        tk.Label(dialog, text="Title:").grid(row=1, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Title:", bg="white", fg="black").grid(row=1, column=0, sticky=tk.W, padx=5, pady=5)
         title_entry = tk.Entry(dialog)
         title_entry.grid(row=1, column=1, sticky=tk.EW, padx=5, pady=5)
         
-        tk.Label(dialog, text="Revision Number:").grid(row=2, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Revision Number:", bg="white", fg="black").grid(row=2, column=0, sticky=tk.W, padx=5, pady=5)
         revision_entry = tk.Entry(dialog)
         revision_entry.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=5)
         
-        tk.Label(dialog, text="Initial Offering Date (YYYY-MM-DD):").grid(row=3, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Initial Offering Date (YYYY-MM-DD):", bg="white", fg="black").grid(row=3, column=0, sticky=tk.W, padx=5, pady=5)
         date_entry = tk.Entry(dialog)
         date_entry.grid(row=3, column=1, sticky=tk.EW, padx=5, pady=5)
         
-        tk.Label(dialog, text="Professor Name:").grid(row=4, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Professor Name:", bg="white", fg="black").grid(row=4, column=0, sticky=tk.W, padx=5, pady=5)
         professor_entry = tk.Entry(dialog)
         professor_entry.grid(row=4, column=1, sticky=tk.EW, padx=5, pady=5)
         
-        # Assessment items frame
-        tk.Label(dialog, text="Assessment Items (ID, Name, Weight %):").grid(row=5, column=0, columnspan=2, sticky=tk.W, padx=5, pady=(10, 5))
+        tk.Label(dialog, text="Assessment Items (ID, Name, Weight %):", bg="white", fg="black").grid(row=5, column=0, columnspan=2, sticky=tk.W, padx=5, pady=(10, 5))
         
-        assessment_frame = tk.Frame(dialog)
+        assessment_frame = tk.Frame(dialog, bg="white")
         assessment_frame.grid(row=6, column=0, columnspan=2, sticky=tk.NSEW, padx=5, pady=5)
         
         assessment_listbox = tk.Listbox(assessment_frame, height=5)
@@ -205,16 +221,17 @@ class CourseManagementGUI:
             item_dialog = tk.Toplevel(dialog)
             item_dialog.title("Add Assessment Item")
             item_dialog.geometry("300x150")
+            item_dialog.configure(bg="white")
             
-            tk.Label(item_dialog, text="Assessment ID:").grid(row=0, column=0, sticky=tk.W, padx=5, pady=5)
+            tk.Label(item_dialog, text="Assessment ID:", bg="white", fg="black").grid(row=0, column=0, sticky=tk.W, padx=5, pady=5)
             item_id_entry = tk.Entry(item_dialog)
             item_id_entry.grid(row=0, column=1, sticky=tk.EW, padx=5, pady=5)
             
-            tk.Label(item_dialog, text="Assessment Name:").grid(row=1, column=0, sticky=tk.W, padx=5, pady=5)
+            tk.Label(item_dialog, text="Assessment Name:", bg="white", fg="black").grid(row=1, column=0, sticky=tk.W, padx=5, pady=5)
             item_name_entry = tk.Entry(item_dialog)
             item_name_entry.grid(row=1, column=1, sticky=tk.EW, padx=5, pady=5)
             
-            tk.Label(item_dialog, text="Weight (%):").grid(row=2, column=0, sticky=tk.W, padx=5, pady=5)
+            tk.Label(item_dialog, text="Weight (%):", bg="white", fg="black").grid(row=2, column=0, sticky=tk.W, padx=5, pady=5)
             item_weight_entry = tk.Entry(item_dialog)
             item_weight_entry.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=5)
             
@@ -234,9 +251,9 @@ class CourseManagementGUI:
                 except ValueError:
                     messagebox.showerror("Error", "Invalid input. Check ID (int), Name (text), Weight (decimal).")
             
-            tk.Button(item_dialog, text="Save", command=_save_item).grid(row=3, column=0, columnspan=2, padx=5, pady=10)
+            tk.Button(item_dialog, text="Save", command=_save_item, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=3, column=0, columnspan=2, padx=5, pady=10, sticky=tk.EW)
         
-        tk.Button(dialog, text="Add Assessment Item", command=_add_assessment_item).grid(row=7, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=5)
+        tk.Button(dialog, text="Add Assessment Item", command=_add_assessment_item, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=7, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=5)
         
         def _save_course():
             try:
@@ -246,7 +263,6 @@ class CourseManagementGUI:
                 date_str = date_entry.get().strip()
                 professor = professor_entry.get().strip()
                 
-                # Validate inputs
                 if not course_number or not title or not revision_str or not date_str or not professor:
                     messagebox.showerror("Error", "All fields are required.")
                     return
@@ -255,10 +271,8 @@ class CourseManagementGUI:
                     messagebox.showerror("Error", "At least one assessment item is required.")
                     return
                 
-                # Parse revision number
                 revision_number = int(revision_str)
                 
-                # Parse date
                 try:
                     initial_offering_date = datetime.strptime(date_str, "%Y-%m-%d").date()
                 except ValueError:
@@ -273,7 +287,6 @@ class CourseManagementGUI:
                     'professor_name': professor
                 }
                 
-                # Create course
                 course = self._controller.create_course(course_data, assessment_entries)
                 messagebox.showinfo("Success", f"Course {course_number} created successfully.")
                 self._refresh_course_list()
@@ -284,7 +297,7 @@ class CourseManagementGUI:
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to create course: {e}")
         
-        tk.Button(dialog, text="Create Course", command=_save_course).grid(row=8, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
+        tk.Button(dialog, text="Create Course", command=_save_course, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=8, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
         
         dialog.columnconfigure(1, weight=1)
     
@@ -328,20 +341,21 @@ class CourseManagementGUI:
         dialog = tk.Toplevel(self._root)
         dialog.title("Add Student")
         dialog.geometry("400x250")
+        dialog.configure(bg="white")
         
-        tk.Label(dialog, text="Student Name:").grid(row=0, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Student Name:", bg="white", fg="black").grid(row=0, column=0, sticky=tk.W, padx=5, pady=5)
         name_entry = tk.Entry(dialog)
         name_entry.grid(row=0, column=1, sticky=tk.EW, padx=5, pady=5)
         
-        tk.Label(dialog, text="Student ID:").grid(row=1, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Student ID:", bg="white", fg="black").grid(row=1, column=0, sticky=tk.W, padx=5, pady=5)
         student_id_entry = tk.Entry(dialog)
         student_id_entry.grid(row=1, column=1, sticky=tk.EW, padx=5, pady=5)
         
-        tk.Label(dialog, text="Course Start Date (YYYY-MM-DD):").grid(row=2, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Course Start Date (YYYY-MM-DD):", bg="white", fg="black").grid(row=2, column=0, sticky=tk.W, padx=5, pady=5)
         date_entry = tk.Entry(dialog)
         date_entry.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=5)
         
-        tk.Label(dialog, text="Tutor Name:").grid(row=3, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Tutor Name:", bg="white", fg="black").grid(row=3, column=0, sticky=tk.W, padx=5, pady=5)
         tutor_entry = tk.Entry(dialog)
         tutor_entry.grid(row=3, column=1, sticky=tk.EW, padx=5, pady=5)
         
@@ -379,7 +393,7 @@ class CourseManagementGUI:
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to add student: {e}")
         
-        tk.Button(dialog, text="Add Student", command=_save_student).grid(row=4, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
+        tk.Button(dialog, text="Add Student", command=_save_student, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=4, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
         
         dialog.columnconfigure(1, weight=1)
     
@@ -415,7 +429,6 @@ class CourseManagementGUI:
             messagebox.showwarning("Warning", "Please select a course and student first.")
             return
         
-        # Get assessment items for selection
         assessment_items = course.assessment_schedule
         if not assessment_items:
             messagebox.showwarning("Warning", "Course has no assessments.")
@@ -424,8 +437,9 @@ class CourseManagementGUI:
         dialog = tk.Toplevel(self._root)
         dialog.title("Record Assessment")
         dialog.geometry("400x200")
+        dialog.configure(bg="white")
         
-        tk.Label(dialog, text="Select Assessment:").grid(row=0, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Select Assessment:", bg="white", fg="black").grid(row=0, column=0, sticky=tk.W, padx=5, pady=5)
         
         assessment_listbox = tk.Listbox(dialog, height=5)
         assessment_listbox.grid(row=1, column=0, columnspan=2, sticky=tk.NSEW, padx=5, pady=5)
@@ -433,7 +447,7 @@ class CourseManagementGUI:
         for item_id, item_name, weight in assessment_items:
             assessment_listbox.insert(tk.END, f"{item_id}: {item_name}")
         
-        tk.Label(dialog, text="Mark (0-100):").grid(row=2, column=0, sticky=tk.W, padx=5, pady=5)
+        tk.Label(dialog, text="Mark (0-100):", bg="white", fg="black").grid(row=2, column=0, sticky=tk.W, padx=5, pady=5)
         mark_entry = tk.Entry(dialog)
         mark_entry.grid(row=2, column=1, sticky=tk.EW, padx=5, pady=5)
         
@@ -462,7 +476,7 @@ class CourseManagementGUI:
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to record mark: {e}")
         
-        tk.Button(dialog, text="Record Mark", command=_save_mark).grid(row=3, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
+        tk.Button(dialog, text="Record Mark", command=_save_mark, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=3, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
         
         dialog.columnconfigure(1, weight=1)
     

@@ -4,8 +4,6 @@ Purpose: Coordinates application workflow, manages Model/View/Repository interac
 Author: Rodolfo Cota Borbon
 Student ID: 3774866
 Date: 2026-08-19
-Revision History:
-  - 2026-08-19: Initial implementation
 """
 
 from models.course import Course
@@ -16,9 +14,7 @@ from models.course_repository import CourseRepository
 class CourseManagementController:
     """Coordinates the View, Model, and Repository layers.
     
-    Manages application state, enforces workflow rules, coordinates creation/retrieval
-    of courses and students, delegates domain operations to Model objects, and requests
-    persistence operations from the Repository. Does not create Tkinter widgets.
+    Manages application state and workflow orchestration.
     """
     
     def __init__(self, repository: CourseRepository) -> None:
@@ -26,14 +22,11 @@ class CourseManagementController:
         
         Parameters:
             repository (CourseRepository): The persistence layer.
-        
-        Side Effects:
-            Initializes empty course collection and selection state.
         """
         self._repository = repository
-        self._courses = {}  # Dict: course_number (lower) -> Course object
-        self._selected_course = None  # Currently selected Course
-        self._selected_student = None  # Currently selected Student
+        self._courses = {}
+        self._selected_course = None
+        self._selected_student = None
     
     def load_all_courses(self) -> None:
         """Load all courses from the repository.

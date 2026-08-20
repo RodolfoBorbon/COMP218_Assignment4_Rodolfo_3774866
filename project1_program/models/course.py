@@ -4,8 +4,6 @@ Purpose: Models a course with assessment schedule, enrolled students, and enroll
 Author: Rodolfo Cota Borbon
 Student ID: 3774866
 Date: 2026-08-19
-Revision History:
-  - 2026-08-19: Initial implementation
 """
 
 from datetime import date
@@ -193,15 +191,6 @@ class Course:
             if student.student_id == student_id:
                 return student
         return None
-    
-    def validate_assessment_weights(self) -> bool:
-        """Validate that assessment weights total 100%.
-        
-        Returns:
-            bool: True if weights are valid, False otherwise.
-        """
-        total_weight = sum(weight for _, _, weight in self._assessment_schedule)
-        return self._validate_weight_total(total_weight)
     
     def get_students(self) -> list[Student]:
         """Return a copy of the enrolled student list.

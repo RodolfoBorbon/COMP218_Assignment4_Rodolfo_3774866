@@ -4,8 +4,6 @@ Purpose: Models a student enrolled in a course with assessment records and final
 Author: Rodolfo Cota Borbon
 Student ID: 3774866
 Date: 2026-08-19
-Revision History:
-  - 2026-08-19: Initial implementation
 """
 
 from datetime import date
@@ -14,13 +12,7 @@ from datetime import date
 class Student:
     """Models a student enrolled in a course.
     
-    Maintains the student's identifying information, tutor assignment, course start date,
-    and a list of assessment records. Provides methods to initialize assessment records,
-    record marks, and calculate the weighted final grade.
-    
-    Assessment records are stored as immutable tuples of (assessment_id, weight, mark).
-    When a mark is recorded, the existing tuple is replaced with a new one containing
-    the updated mark.
+    Maintains student information and assessment records.
     """
     
     def __init__(self, name: str, student_id: str, 

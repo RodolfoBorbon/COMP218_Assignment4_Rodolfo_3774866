@@ -1,28 +1,40 @@
-# ✅ PROJECT 1 IMPLEMENTATION COMPLETE
+# 📚 PROJECT 1: GUI-Based Course Management System
 
-**Student**: Rodolfo Cota Borbon (3774866)  
-**Course**: COMP218 – Intro to Computer Programming with Python  
+**Student**: Rodolfo Cota Borbon (ID: 3774866)  
+**Course**: COMP218 – Introduction to Computer Programming with Python  
 **Assignment**: Assignment 4, Project 1  
-**Completion Date**: 2026-08-19
+**Completion Date**: 2026-08-23
 
 ---
 
-## 🎯 Executive Summary
+## 📋 Summary
 
-**Project 1: GUI-Based Course Management System** has been fully implemented, tested, and documented. The application is production-ready and complies with all official requirements, professor feedback, and finalized documentation.
+**Project 1: GUI-Based Course Management System** is a fully implemented Python application that provides a graphical interface for managing courses, enrolling students, and recording assessment marks. The application features a clean Model-View-Controller (MVC) architecture with persistent data storage using pickle serialization.
 
-### Deliverables ✅
+---
 
-| Item                        | Status | Details                                   |
-| --------------------------- | ------ | ----------------------------------------- |
-| **Implementation Complete** | ✅     | 10 Python modules, 1,946 lines of code    |
-| **All Tests Passing**       | ✅     | 31/31 tests passed (0 failures)           |
-| **Architecture Valid**      | ✅     | MVC pattern, no circular dependencies     |
-| **Documentation**           | ✅     | Docstrings on every module, class, method |
-| **No Duplicates**           | ✅     | Student/Course imported, never copied     |
-| **Persistence Working**     | ✅     | Pickle-based with integrity checks        |
-| **Error Handling**          | ✅     | Robust; no silent failures                |
-| **Code Quality**            | ✅     | Clean separation of concerns              |
+## 🚀 How to Run the Application
+
+### Prerequisites
+
+- Python 3.7 or higher
+- Tkinter (included with most Python installations)
+
+### Quick Start
+
+```bash
+# Navigate to the project directory
+cd project1_program
+
+# Run the application
+python3 main.py
+```
+
+**What happens on startup:**
+
+1. Application creates the `data/` directory if it doesn't exist
+2. Loads all existing courses from `data/*.pkl` files
+3. Opens the GUI window with the course management interface
 
 ---
 
@@ -30,288 +42,196 @@
 
 ```
 project1_program/
-├── main.py                                  # Entry point (30 lines)
-├── models/                                  # Domain layer (670 lines)
-│   ├── student.py                           # Student class (185 lines)
-│   ├── course.py                            # Course class (265 lines)
-│   └── course_repository.py                 # Persistence (220 lines)
-├── controllers/                             # Application coordination (315 lines)
-│   └── course_management_controller.py
-├── views/                                   # GUI layer (640 lines)
-│   └── course_management_gui.py
-├── test_harness.py                          # Test suite (630 lines) ✓ 31/31 PASS
+├── main.py                                  # Application entry point
+├── models/                                  # Domain model layer
+│   ├── __init__.py
+│   ├── student.py                           # Student class
+│   ├── course.py                            # Course class
+│   └── course_repository.py                 # Persistence layer
+├── controllers/                             # Application coordination
+│   ├── __init__.py
+│   └── course_management_controller.py      # Workflow orchestration
+├── views/                                   # GUI layer
+│   ├── __init__.py
+│   └── course_management_gui.py             # Tkinter interface
 ├── data/                                    # Persistent storage (auto-created)
-├── IMPLEMENTATION_SUMMARY.md                # Detailed documentation
-└── QUICK_REFERENCE.md                       # Quick start guide
+└── README.md                                # This file
 ```
 
 ---
 
 ## ✨ Key Features Implemented
 
-### ✅ Domain Model
+### Domain Model
 
-- **Student**: Name, ID, start date, tutor, assessment records
-- **Course**: Number, title, revision, date, professor, assessment schedule
-- **Assessment Records**: Immutable tuples `(id, weight, mark)`
-- **Grade Calculation**: Weighted average (single authoritative implementation)
+- **Student Class**: Represents a student with name, ID, start date, tutor, and assessment records
+- **Course Class**: Represents a course with number, title, assessment schedule, and enrolled students
+- **Assessment Records**: Immutable tuples (id, weight, mark) for tracking student performance
+- **Grade Calculation**: Single authoritative implementation of weighted average calculation
 
-### ✅ Persistence
+### Persistence Layer
 
-- Binary pickle format (`.pkl` extension)
-- Auto-save after modifications + on shutdown
-- Type verification after unpickling
-- Corrupted file reporting (no silent failures)
+- **Binary Pickle Format**: Courses saved as `.pkl` files in the `data/` directory
+- **Normalized Filenames**: Course numbers converted to lowercase (e.g., `COMP218.pkl` → `comp218.pkl`)
+- **Auto-Save**: Changes persisted after each modification and on application shutdown
+- **Type Verification**: Deserialized objects validated to ensure data integrity
+- **Error Reporting**: Corrupted files reported without silently losing data
 
-### ✅ GUI
+### Graphical User Interface
 
-- Course list with create/select
-- Student enrollment with auto-initialization
-- Assessment mark recording
-- Final grade display (auto-calculated)
-- Safe shutdown (saves all courses before closing)
+- **Course Management**: Create new courses or select from existing ones
+- **Student Enrollment**: Add students to courses with automatic assessment record initialization
+- **Assessment Tracking**: Record and update student marks for course assessments
+- **Grade Display**: Automatically calculated final grades based on weighted assessments
+- **Safe Shutdown**: Saves all courses before closing the application
 
-### ✅ Validation
+### Validation System
 
-- Assessment weights must total 100% (±0.01 tolerance)
-- Unique course numbers and student IDs
-- Mark range 0.0–100.0
-- Distributed validation across layers
+- **Weight Validation**: Assessment weights must total 100% (±0.01 tolerance)
+- **Uniqueness Checks**: Unique course numbers and student IDs per course
+- **Mark Range**: Assessment marks must be between 0.0 and 100.0
+- **Non-Empty Fields**: All identifiers and names must be non-empty strings
+- **Distributed Validation**: Checks performed at View, Controller, and Model layers
 
-### ✅ Architecture
+### Architecture Design
 
-- **MVC pattern**: Model (domain), View (GUI), Controller (workflow)
-- **Repository pattern**: Persistence separated from domain logic
-- **Unidirectional flow**: models ← controllers ← views ← main
-- **No circular dependencies**: Import chain verified ✓
-
----
-
-## 🧪 Test Results
-
-```
-============================================================
-COMPREHENSIVE TEST SUITE: 31/31 TESTS PASSED ✓
-============================================================
-
-Test Coverage:
-  ✓ Student creation and validation (3 suites, 8 tests)
-  ✓ Course creation and validation (3 suites, 7 tests)
-  ✓ Assessment records and grade calculation (3 suites, 5 tests)
-  ✓ Persistence (save/load with integrity) (4 tests)
-  ✓ Controller workflows (end-to-end) (1 suite, 7 tests)
-  ✓ Edge cases and boundary conditions (3 tests)
-
-Key Validations:
-  ✓ Student class: creation, validation, assessment updates, grade math
-  ✓ Course class: creation, weight validation, enrollment, duplicates
-  ✓ Repository: save/load, data integrity, type verification
-  ✓ Controller: workflows, state management, delegation
-```
-
-**Run tests**: `python3 test_harness.py`
+- **MVC Pattern**: Clear separation between Model (domain), View (GUI), and Controller (workflow)
+- **Repository Pattern**: Persistence logic isolated from domain classes
+- **Unidirectional Dependencies**: models ← controllers ← views ← main
+- **No Circular Dependencies**: Import chain verified ✓
 
 ---
 
-## 🚀 Running the Application
+## 🎮 GUI Workflow
 
-### Start
+### 1. Application Startup
 
-```bash
-cd project1_program
-python3 main.py
-```
+- Load all courses from `data/` directory
+- Display initial GUI with empty course list
 
-### Expected Behavior
+### 2. Course Management
 
-1. Application window opens
-2. Existing courses loaded from `data/` directory
-3. GUI displays with all controls available
+- **Create Course**: Enter course details and click "Create Course"
+- **Select Course**: Click on a course in the list to select it
+- **View Course Info**: Selected course details displayed at the top
 
-### Basic Workflow
+### 3. Student Enrollment
 
-1. **Create Course**: "Add New Course" → Fill form → Save
-2. **Enroll Students**: Select course → "Add Student" → Fill form
-3. **Record Marks**: Select student → "Record Assessment" → Enter mark
-4. **View Grades**: Select student → Final grade displays
-5. **Shutdown**: "Shut Down System" → All courses saved
+- **Add Student**: Select a course, enter student details, click "Add Student"
+- **Auto-Initialize**: Assessment records created automatically with zero marks
+- **Select Student**: Click on a student name to select them
 
----
+### 4. Assessment Recording
 
-## 📋 Requirements Compliance
+- **Record Mark**: Select a student and assessment, enter mark value
+- **Update Record**: Mark overwrites previous entry (respecting immutability)
+- **Automatic Recalculation**: Final grade updates instantly using weighted average
 
-| Official Requirement         | Implementation                                   | Status |
-| ---------------------------- | ------------------------------------------------ | ------ |
-| Define Student class         | `models.student.Student`                         | ✅     |
-| Define Course class          | `models.course.Course`                           | ✅     |
-| GUI add new course           | `CourseManagementGUI.show_add_course_form()`     | ✅     |
-| Binary file persistence      | `CourseRepository` (pickle, `.pkl`)              | ✅     |
-| Auto-load at startup         | `Controller.load_all_courses()`                  | ✅     |
-| Get course list button       | Course listbox + refresh button                  | ✅     |
-| Select course                | `Controller.select_course()`                     | ✅     |
-| Add students to course       | Auto-initialize assessment records               | ✅     |
-| List students                | Student listbox with selection                   | ✅     |
-| Record assessment marks      | `Student.record_assessment_mark()`               | ✅     |
-| Calculate final grade        | `Student.calculate_final_grade()` (weighted avg) | ✅     |
-| Display assessments + grade  | Assessment listbox + grade label                 | ✅     |
-| Validate weight total = 100% | `Course.validate_assessment_weights()`           | ✅     |
-| Shutdown with save           | `handle_shutdown()` → save all courses           | ✅     |
-| Module/class docstrings      | Every file, class, method documented             | ✅     |
+### 5. Data Persistence
+
+- **Auto-Save**: Each modification triggers save to disk
+- **On Shutdown**: All courses saved before application closes
+- **Recovery**: Restart application to load all saved data
 
 ---
 
-## 🔍 Code Quality Verification
+## 🔧 Technical Features
 
-### No Architectural Regression ✅
+### Python Packages Used
 
-- ✅ No duplicate Student/Course classes (imported from models/)
-- ✅ No procedural main() function (pure composition root)
-- ✅ No mixed responsibilities (separation of concerns)
-- ✅ No GUI in domain classes (no Tkinter imports in models/)
-- ✅ No file operations in GUI or Controller (repository only)
-- ✅ No duplicated grade calculations (single implementation in Student)
+- **tkinter**: Built-in GUI framework for creating the user interface
+- **pickle**: Standard library for binary serialization and persistence
+- **pathlib**: Modern file path handling (auto-created data directory)
+- **collections.namedtuple**: Used for assessment records (immutable tuples)
 
-### Import Flow ✅
+### Import Flow
 
 ```
-models/
-  ↑
-controllers/
-  ↑
-views/
-  ↑
 main.py
+  ├── imports CourseRepository (models.course_repository)
+  ├── imports CourseManagementController (controllers.course_management_controller)
+  └── imports CourseManagementGUI (views.course_management_gui)
+
+controllers/course_management_controller.py
+  ├── imports Course (models.course)
+  ├── imports Student (models.student)
+  └── imports CourseRepository (models.course_repository)
+
+views/course_management_gui.py
+  └── imports CourseManagementController (controllers.course_management_controller)
+
+models/course.py
+  └── imports Student (models.student)
+
+models/course_repository.py
+  └── imports Course (models.course)
 ```
 
-**Verified**: No circular dependencies, all imports successful
-
-### Validation Distribution ✅
-
-| Layer      | Role                                       |
-| ---------- | ------------------------------------------ |
-| View       | Empty fields, type conversion, date format |
-| Controller | Course uniqueness, workflow rules          |
-| Model      | Domain constraints (IDs, marks, weights)   |
-| Repository | File I/O safety, type verification         |
-
----
-
-## 📚 Documentation Provided
-
-### 1. **IMPLEMENTATION_SUMMARY.md** (Comprehensive)
-
-- Complete file descriptions
-- Test results breakdown
-- Architecture verification
-- Requirement-to-implementation mapping
-- Manual GUI testing checklist
-- Known limitations and design decisions
-
-### 2. **QUICK_REFERENCE.md** (For Evaluators)
-
-- Start here (quick setup)
-- File map
-- Key features checklist
-- Architecture verification commands
-- Test results summary
-- Error handling reference
-
-### 3. **Docstrings** (In-Code)
-
-- Module docstrings: file name, purpose, owner, date, revision history
-- Class docstrings: class purpose and responsibilities
-- Method docstrings: purpose, parameters, return type, exceptions, side effects
+**Verification**: ✓ No circular dependencies detected
 
 ---
 
 ## ⚙️ Technical Details
 
-### Assessment Record Design
+### Domain Model Layer (models/)
 
-- **Course assessment items**: Immutable tuples `(assessment_id, name, weight)`
-- **Student assessment records**: Immutable tuples `(assessment_id, weight, mark)`
-- **Mark updates**: Replace entire tuple (respect immutability)
-- **Grade formula**: Σ(mark × weight / 100)
+#### Student Class (`models/student.py`)
 
-### Persistence Strategy
+- **Attributes**: name, id, start_date, tutor, assessment_records
+- **Methods**:
+  - `initialize_assessment_records(assessment_schedule)`: Create zero-mark records
+  - `record_assessment_mark(assessment_id, mark)`: Update assessment score
+  - `calculate_final_grade()`: Compute weighted average of all marks
+- **Validation**: Non-empty identifiers, mark range 0.0–100.0
+- **No I/O**: Pure domain logic, no file operations or GUI dependencies
 
-- **Format**: Python pickle (binary)
-- **Naming**: Normalized course number (lowercase) + `.pkl`
-- **Location**: `data/` directory (auto-created)
-- **Save timing**: After creation, after student addition, after mark record, on shutdown
-- **Load timing**: On application startup
+#### Course Class (`models/course.py`)
 
-### Weight Validation
+- **Attributes**: number, title, revision, date, professor, assessment_schedule, students
+- **Class Constant**: `WEIGHT_TOLERANCE = 0.01` for floating-point comparisons
+- **Methods**:
+  - `add_student(student)`: Enroll student and initialize records
+  - `validate_assessment_weights()`: Ensure weights total 100% ± tolerance
+- **Validation**: Unique course numbers, unique student IDs, non-empty fields
+- **Immutability**: Assessment schedule is immutable tuple collection
 
-- **Requirement**: Total = 100% ± tolerance
-- **Tolerance**: 0.01 (1%) to account for floating-point rounding
-- **Example**: 33.333 + 33.333 + 33.334 = 100.0 ✓
+#### Repository Class (`models/course_repository.py`)
 
-### Error Handling
+- **Responsibilities**: File I/O, serialization, type verification
+- **Methods**:
+  - `save_course(course)`: Write single course to `.pkl` file
+  - `save_all_courses(courses)`: Write all courses; report errors
+  - `load_all_courses()`: Load all `.pkl` files with error handling
+- **Path Handling**: Automatic `data/` directory creation
+- **Error Recovery**: Reports corrupted files without terminating
 
-- **Invalid input**: User-friendly GUI error messages
-- **Duplicate detection**: Rejected with explanation
-- **File corruption**: Reported on startup; other files load normally
-- **Save failure**: Error displayed; app stays open (prevents silent data loss)
+### Application Coordination Layer (controllers/)
 
----
+#### CourseManagementController (`controllers/course_management_controller.py`)
 
-## 📊 Statistics
+- **State Management**:
+  - `_courses`: Dictionary of all Course objects
+  - `_selected_course`: Currently active course
+  - `_selected_student`: Currently active student
+- **Workflow Methods**:
+  - `load_all_courses()`: Initialize from repository
+  - `create_course(...)`: Validate and create new course
+  - `add_student_to_course(...)`: Enroll student with initialization
+  - `record_assessment_mark(...)`: Update mark and save
+  - `select_course()`, `select_student()`: Update selection state
+- **No GUI Widgets**: Pure business logic orchestration
 
-| Metric                    | Value                                                                                  |
-| ------------------------- | -------------------------------------------------------------------------------------- |
-| **Total Lines of Code**   | 1,946                                                                                  |
-| **Number of Modules**     | 10 (7 implementation + 3 init)                                                         |
-| **Classes Defined**       | 4 (Student, Course, CourseRepository, CourseManagementController, CourseManagementGUI) |
-| **Test Coverage**         | 31 tests, 100% pass rate                                                               |
-| **Documentation Files**   | 2 (+ inline docstrings)                                                                |
-| **Cyclomatic Complexity** | Low (simple workflows, clear delegation)                                               |
-| **Code Duplication**      | None (Student/Course imported, never copied)                                           |
-| **Circular Dependencies** | None (unidirectional flow verified)                                                    |
+### Presentation Layer (views/)
 
----
+#### CourseManagementGUI (`views/course_management_gui.py`)
 
-## ✅ Ready for Submission
-
-This implementation is complete and ready to be included in the Assignment 4 archive (assignment4.zip).
-
-### Files to Archive
-
-```
-project1_program/
-├── main.py
-├── models/
-├── controllers/
-├── views/
-├── data/
-├── test_harness.py
-├── IMPLEMENTATION_SUMMARY.md
-└── QUICK_REFERENCE.md
-```
-
-### Next Steps
-
-1. Review QUICK_REFERENCE.md for quick verification
-2. Run `python3 test_harness.py` to confirm all tests pass
-3. Run `python3 main.py` to verify GUI functionality
-4. Include entire `project1_program/` folder in assignment4.zip
+- **GUI Framework**: Tkinter
+- **Widgets**:
+  - Listboxes for course and student display
+  - Entry fields for data input
+  - Buttons for triggering actions
+  - Labels for displaying information
+- **Event Handling**: Button clicks trigger controller methods
+- **No Domain Logic**: Display only; all logic delegated to controller
 
 ---
-
-## 🎓 Summary
-
-**Project 1 has been successfully implemented with:**
-
-- ✅ Complete MVC architecture
-- ✅ Robust validation and error handling
-- ✅ Comprehensive testing (31/31 tests passing)
-- ✅ Clear separation of concerns
-- ✅ Full documentation
-- ✅ No architectural regression
-- ✅ Production-ready code quality
-
-**Status**: Ready for evaluation and submission.
-
----
-
-**Questions?** See IMPLEMENTATION_SUMMARY.md for detailed documentation or QUICK_REFERENCE.md for quick answers.

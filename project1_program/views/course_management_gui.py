@@ -7,7 +7,7 @@ Date: 2026-08-19
 """
 
 import tkinter as tk
-from tkinter import messagebox
+from tkinter import messagebox, ttk
 from datetime import datetime
 from controllers.course_management_controller import CourseManagementController
 
@@ -30,12 +30,72 @@ class CourseManagementGUI:
         self._controller = controller
         
         self._root.title("Course Management System")
-        self._root.geometry("800x600")
+        self._root.geometry("900x700")
         self._root.configure(bg="white")
         self._root.protocol("WM_DELETE_WINDOW", self.handle_shutdown)
         
+        self._configure_styles()
         self._create_widgets()
         self._refresh_course_list()
+    
+    def _configure_styles(self) -> None:
+        """Configure Ttk styles for modern appearance."""
+        style = ttk.Style()
+        
+        style.theme_use("aqua" if self._root.tk.call("tk", "windowingsystem") == "aqua" else "clam")
+        
+        style.configure(
+            "CourseSection.TLabelframe",
+            background="white",
+            foreground="#1a5490",
+            borderwidth=2,
+            relief="solid"
+        )
+        style.configure(
+            "CourseSection.TLabelframe.Label",
+            background="white",
+            foreground="#1a5490",
+            font=("Arial", 11, "bold")
+        )
+        
+        style.configure(
+            "StudentSection.TLabelframe",
+            background="white",
+            foreground="#2e7d32",
+            borderwidth=2,
+            relief="solid"
+        )
+        style.configure(
+            "StudentSection.TLabelframe.Label",
+            background="white",
+            foreground="#2e7d32",
+            font=("Arial", 11, "bold")
+        )
+        
+        style.configure(
+            "AssessmentSection.TLabelframe",
+            background="white",
+            foreground="#d9480f",
+            borderwidth=2,
+            relief="solid"
+        )
+        style.configure(
+            "AssessmentSection.TLabelframe.Label",
+            background="white",
+            foreground="#d9480f",
+            font=("Arial", 11, "bold")
+        )
+        
+        style.configure(
+            "Modern.TButton",
+            font=("Arial", 10),
+            padding=5
+        )
+        
+        style.map(
+            "Modern.TButton",
+            background=[("pressed", "#f0f0f0"), ("active", "#e8e8e8")]
+        )
     
     def _create_widgets(self) -> None:
         """Create and layout all GUI widgets."""
@@ -60,59 +120,115 @@ class CourseManagementGUI:
         )
         subtitle_label.pack(pady=(0, 15), padx=10)
         
-        separator = tk.Frame(self._root, bg="#e0e0e0", height=2)
+        separator = tk.Frame(self._root, bg="#d0d0d0", height=3)
         separator.pack(fill=tk.X, padx=0, pady=0)
         
         main_frame = tk.Frame(self._root, bg="white")
-        main_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=10)
+        main_frame.pack(fill=tk.BOTH, expand=True, padx=12, pady=12)
         
-        course_frame = tk.LabelFrame(main_frame, text="Courses", bg="white", fg="black", padx=5, pady=5)
-        course_frame.pack(fill=tk.BOTH, expand=False, pady=5)
+        course_frame = ttk.LabelFrame(
+            main_frame,
+            text="📖 COURSES",
+            style="CourseSection.TLabelframe"
+        )
+        course_frame.pack(fill=tk.BOTH, expand=False, pady=(0, 12))
         
         button_frame = tk.Frame(course_frame, bg="white")
-        button_frame.pack(fill=tk.X, pady=5)
+        button_frame.pack(fill=tk.X, pady=8, padx=8)
         
-        tk.Button(button_frame, text="Get Course List", command=self._on_get_course_list, relief=tk.RAISED, bd=1, highlightthickness=1).pack(side=tk.LEFT, padx=2, pady=2)
-        tk.Button(button_frame, text="Add New Course", command=self._on_add_course, relief=tk.RAISED, bd=1, highlightthickness=1).pack(side=tk.LEFT, padx=2, pady=2)
+        ttk.Button(button_frame, text="📋 Get Course List", command=self._on_get_course_list, style="Modern.TButton").pack(side=tk.LEFT, padx=3, pady=2)
+        ttk.Button(button_frame, text="➕ Add New Course", command=self._on_add_course, style="Modern.TButton").pack(side=tk.LEFT, padx=3, pady=2)
         
-        tk.Label(course_frame, text="Available Courses:", bg="white", fg="black").pack(anchor=tk.W)
-        self._course_listbox = tk.Listbox(course_frame, height=4)
-        self._course_listbox.pack(fill=tk.BOTH, expand=True)
+        tk.Label(course_frame, text="Available Courses:", bg="white", fg="#555555", font=("Arial", 9, "bold")).pack(anchor=tk.W, padx=8, pady=(5, 3))
+        self._course_listbox = tk.Listbox(course_frame, height=4, bg="#fafafa", fg="black", font=("Arial", 10), bd=1)
+        self._course_listbox.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 5))
         self._course_listbox.bind('<<ListboxSelect>>', self._on_course_selected)
         
-        tk.Label(course_frame, text="Course Details:", bg="white", fg="black").pack(anchor=tk.W, pady=(5, 0))
-        self._course_info_label = tk.Label(course_frame, text="No course selected",
-                                          justify=tk.LEFT, wraplength=400, bg="white", fg="black")
-        self._course_info_label.pack(anchor=tk.W)
+        separator_course = tk.Frame(course_frame, bg="#e8e8e8", height=1)
+        separator_course.pack(fill=tk.X, padx=8, pady=5)
         
-        student_frame = tk.LabelFrame(main_frame, text="Students", bg="white", fg="black", padx=5, pady=5)
-        student_frame.pack(fill=tk.BOTH, expand=False, pady=5)
+        tk.Label(course_frame, text="Course Details:", bg="white", fg="#555555", font=("Arial", 9, "bold")).pack(anchor=tk.W, padx=8, pady=(5, 3))
+        self._course_info_label = tk.Label(
+            course_frame,
+            text="No course selected",
+            justify=tk.LEFT,
+            wraplength=500,
+            bg="white",
+            fg="black",
+            font=("Arial", 9),
+            relief=tk.FLAT,
+            padx=8,
+            pady=8
+        )
+        self._course_info_label.pack(anchor=tk.W, fill=tk.X, padx=8, pady=(0, 8))
+        
+        student_frame = ttk.LabelFrame(
+            main_frame,
+            text="👥 STUDENTS",
+            style="StudentSection.TLabelframe"
+        )
+        student_frame.pack(fill=tk.BOTH, expand=False, pady=(0, 12))
         
         button_frame = tk.Frame(student_frame, bg="white")
-        button_frame.pack(fill=tk.X, pady=5)
+        button_frame.pack(fill=tk.X, pady=8, padx=8)
         
-        tk.Button(button_frame, text="Add Student", command=self._on_add_student, relief=tk.RAISED, bd=1, highlightthickness=1).pack(side=tk.LEFT, padx=2, pady=2)
+        ttk.Button(button_frame, text="➕ Add Student", command=self._on_add_student, style="Modern.TButton").pack(side=tk.LEFT, padx=3, pady=2)
         
-        tk.Label(student_frame, text="Students in Course:", bg="white", fg="black").pack(anchor=tk.W)
-        self._student_listbox = tk.Listbox(student_frame, height=4)
-        self._student_listbox.pack(fill=tk.BOTH, expand=True)
+        tk.Label(student_frame, text="Students in Course:", bg="white", fg="#555555", font=("Arial", 9, "bold")).pack(anchor=tk.W, padx=8, pady=(5, 3))
+        self._student_listbox = tk.Listbox(student_frame, height=4, bg="#fafafa", fg="black", font=("Arial", 10), bd=1)
+        self._student_listbox.pack(fill=tk.BOTH, expand=True, padx=8, pady=(0, 8))
         self._student_listbox.bind('<<ListboxSelect>>', self._on_student_selected)
         
-        assessment_frame = tk.LabelFrame(main_frame, text="Assessment", bg="white", fg="black", padx=5, pady=5)
-        assessment_frame.pack(fill=tk.BOTH, expand=True, pady=5)
+        assessment_frame = ttk.LabelFrame(
+            main_frame,
+            text="📊 ASSESSMENT",
+            style="AssessmentSection.TLabelframe"
+        )
+        assessment_frame.pack(fill=tk.BOTH, expand=True, pady=0)
         
         button_frame = tk.Frame(assessment_frame, bg="white")
-        button_frame.pack(fill=tk.X, pady=5)
+        button_frame.pack(fill=tk.X, pady=8, padx=8)
         
-        tk.Button(button_frame, text="Record Assessment", command=self._on_record_assessment, relief=tk.RAISED, bd=1, highlightthickness=1).pack(side=tk.LEFT, padx=2, pady=2)
+        ttk.Button(button_frame, text="📝 Record Assessment", command=self._on_record_assessment, style="Modern.TButton").pack(side=tk.LEFT, padx=3, pady=2)
         
-        tk.Label(assessment_frame, text="Student Assessments:", bg="white", fg="black").pack(anchor=tk.W)
-        self._assessment_listbox = tk.Listbox(assessment_frame, height=5, font=("Courier", 9))
-        self._assessment_listbox.pack(fill=tk.BOTH, expand=True)
+        tk.Label(assessment_frame, text="Student Assessments:", bg="white", fg="#555555", font=("Arial", 9, "bold")).pack(anchor=tk.W, padx=8, pady=(5, 3))
         
-        self._final_grade_label = tk.Label(assessment_frame, text="Final Grade: N/A",
-                                          font=("Arial", 12, "bold"), bg="white", fg="black")
-        self._final_grade_label.pack(anchor=tk.W, pady=(5, 0))
+        treeview_frame = tk.Frame(assessment_frame, bg="white")
+        treeview_frame.pack(fill=tk.BOTH, expand=False, padx=8, pady=(0, 5))
+        
+        self._assessment_treeview = ttk.Treeview(
+            treeview_frame,
+            columns=("Assessment", "Weight", "Mark"),
+            height=4,
+            show="headings"
+        )
+        self._assessment_treeview.column("#0", width=0, stretch=tk.NO)
+        self._assessment_treeview.column("Assessment", anchor=tk.W, width=250)
+        self._assessment_treeview.column("Weight", anchor=tk.CENTER, width=100)
+        self._assessment_treeview.column("Mark", anchor=tk.CENTER, width=100)
+        
+        self._assessment_treeview.heading("#0", text="")
+        self._assessment_treeview.heading("Assessment", text="Assessment Item")
+        self._assessment_treeview.heading("Weight", text="Weight (%)")
+        self._assessment_treeview.heading("Mark", text="Mark")
+        
+        scrollbar = ttk.Scrollbar(treeview_frame, orient=tk.VERTICAL, command=self._assessment_treeview.yview)
+        self._assessment_treeview.configure(yscroll=scrollbar.set)
+        
+        self._assessment_treeview.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+        scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
+        
+        separator_assessment = tk.Frame(assessment_frame, bg="#e8e8e8", height=1)
+        separator_assessment.pack(fill=tk.X, padx=8, pady=5)
+        
+        self._final_grade_label = tk.Label(
+            assessment_frame,
+            text="Final Grade: N/A",
+            font=("Arial", 12, "bold"),
+            bg="white",
+            fg="#d9480f"
+        )
+        self._final_grade_label.pack(anchor=tk.W, padx=8, pady=(0, 8))
     
     def _on_get_course_list(self) -> None:
         """Handle 'Get Course List' button click."""
@@ -124,24 +240,61 @@ class CourseManagementGUI:
             
             dialog = tk.Toplevel(self._root)
             dialog.title("Available Courses")
-            dialog.geometry("600x400")
+            dialog.geometry("900x450")
             dialog.configure(bg="white")
             
-            tk.Label(dialog, text="Available Courses:", bg="white", fg="black").pack(anchor=tk.W, padx=10, pady=5)
+            tk.Label(dialog, text="Available Courses:", bg="white", fg="black", font=("Arial", 10, "bold")).pack(anchor=tk.W, padx=10, pady=(10, 5))
             
-            listbox = tk.Listbox(dialog, font=("Courier", 9), bg="white", fg="black")
-            listbox.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
+            treeview_frame = tk.Frame(dialog, bg="white")
+            treeview_frame.pack(fill=tk.BOTH, expand=True, padx=10, pady=5)
             
-            for course in courses:
-                line = f"{course.course_number:<12} | {course.title:<30} | Prof: {course.professor_name}"
-                listbox.insert(tk.END, line)
+            course_treeview = ttk.Treeview(
+                treeview_frame,
+                columns=("Number", "Title", "Professor", "Revision", "Offerings"),
+                height=15,
+                show="headings"
+            )
             
-            scrollbar = tk.Scrollbar(dialog, orient=tk.VERTICAL)
+            course_treeview.column("#0", width=0, stretch=tk.NO)
+            course_treeview.column("Number", anchor=tk.W, width=80)
+            course_treeview.column("Title", anchor=tk.W, width=300)
+            course_treeview.column("Professor", anchor=tk.W, width=180)
+            course_treeview.column("Revision", anchor=tk.CENTER, width=70)
+            course_treeview.column("Offerings", anchor=tk.CENTER, width=80)
+            
+            course_treeview.heading("#0", text="")
+            course_treeview.heading("Number", text="Course #")
+            course_treeview.heading("Title", text="Title")
+            course_treeview.heading("Professor", text="Professor Name")
+            course_treeview.heading("Revision", text="Rev.")
+            course_treeview.heading("Offerings", text="# Assessments")
+            
+            scrollbar = ttk.Scrollbar(treeview_frame, orient=tk.VERTICAL, command=course_treeview.yview)
+            course_treeview.configure(yscroll=scrollbar.set)
+            
+            for i, course in enumerate(courses):
+                course_treeview.insert(
+                    "",
+                    tk.END,
+                    values=(
+                        course.course_number,
+                        course.title,
+                        course.professor_name,
+                        course.revision_number,
+                        len(course.assessment_schedule)
+                    ),
+                    tags=("oddrow" if i % 2 == 0 else "evenrow",)
+                )
+            
+            course_treeview.tag_configure("oddrow", background="#f0f0f0")
+            course_treeview.tag_configure("evenrow", background="white")
+            
+            course_treeview.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
             scrollbar.pack(side=tk.RIGHT, fill=tk.Y)
-            listbox.config(yscrollcommand=scrollbar.set)
-            scrollbar.config(command=listbox.yview)
             
-            tk.Button(dialog, text="Close", command=dialog.destroy, relief=tk.RAISED, bd=1, highlightthickness=1).pack(pady=5)
+            button_frame = tk.Frame(dialog, bg="white")
+            button_frame.pack(pady=(10, 10))
+            ttk.Button(button_frame, text="Close", command=dialog.destroy, style="Modern.TButton").pack()
             self._refresh_course_list()
         except Exception as e:
             messagebox.showerror("Error", f"Failed to get course list: {e}")
@@ -251,9 +404,9 @@ class CourseManagementGUI:
                 except ValueError:
                     messagebox.showerror("Error", "Invalid input. Check ID (int), Name (text), Weight (decimal).")
             
-            tk.Button(item_dialog, text="Save", command=_save_item, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=3, column=0, columnspan=2, padx=5, pady=10, sticky=tk.EW)
+            ttk.Button(item_dialog, text="Save", command=_save_item, style="Modern.TButton").grid(row=3, column=0, columnspan=2, padx=5, pady=10, sticky=tk.EW)
         
-        tk.Button(dialog, text="Add Assessment Item", command=_add_assessment_item, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=7, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=5)
+        ttk.Button(dialog, text="Add Assessment Item", command=_add_assessment_item, style="Modern.TButton").grid(row=7, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=5)
         
         def _save_course():
             try:
@@ -297,7 +450,7 @@ class CourseManagementGUI:
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to create course: {e}")
         
-        tk.Button(dialog, text="Create Course", command=_save_course, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=8, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
+        ttk.Button(dialog, text="Create Course", command=_save_course, style="Modern.TButton").grid(row=8, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
         
         dialog.columnconfigure(1, weight=1)
     
@@ -393,13 +546,14 @@ class CourseManagementGUI:
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to add student: {e}")
         
-        tk.Button(dialog, text="Add Student", command=_save_student, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=4, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
+        ttk.Button(dialog, text="Add Student", command=_save_student, style="Modern.TButton").grid(row=4, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
         
         dialog.columnconfigure(1, weight=1)
     
     def _refresh_assessment_display(self) -> None:
         """Update the assessment display for the selected student."""
-        self._assessment_listbox.delete(0, tk.END)
+        for item in self._assessment_treeview.get_children():
+            self._assessment_treeview.delete(item)
         self._final_grade_label.config(text="Final Grade: N/A")
         
         try:
@@ -407,8 +561,11 @@ class CourseManagementGUI:
             if student:
                 summary = self._controller.get_student_assessment_summary()
                 for assessment_id, name, weight, mark in summary:
-                    self._assessment_listbox.insert(tk.END, 
-                        f"{assessment_id}: {name} ({weight}%) - Mark: {mark}")
+                    self._assessment_treeview.insert(
+                        "",
+                        tk.END,
+                        values=(f"{assessment_id}: {name}", f"{weight:.1f}", f"{mark:.2f}")
+                    )
                 
                 final_grade = student.calculate_final_grade()
                 self._final_grade_label.config(text=f"Final Grade: {final_grade:.2f}%")
@@ -417,7 +574,8 @@ class CourseManagementGUI:
     
     def _clear_assessment_display(self) -> None:
         """Clear the assessment display."""
-        self._assessment_listbox.delete(0, tk.END)
+        for item in self._assessment_treeview.get_children():
+            self._assessment_treeview.delete(item)
         self._final_grade_label.config(text="Final Grade: N/A")
     
     def _on_record_assessment(self) -> None:
@@ -476,7 +634,7 @@ class CourseManagementGUI:
             except Exception as e:
                 messagebox.showerror("Error", f"Failed to record mark: {e}")
         
-        tk.Button(dialog, text="Record Mark", command=_save_mark, relief=tk.RAISED, bd=1, highlightthickness=1).grid(row=3, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
+        ttk.Button(dialog, text="Record Mark", command=_save_mark, style="Modern.TButton").grid(row=3, column=0, columnspan=2, sticky=tk.EW, padx=5, pady=10)
         
         dialog.columnconfigure(1, weight=1)
     
